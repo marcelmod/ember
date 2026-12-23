@@ -25,16 +25,22 @@ for (i = 0; i < frame_count; i++) {
         frames[i] = frames[i].Scale(width, height);
 }
 
-left = Window.GetX() + Math.Int((Window.GetWidth() - width) / 2);
-top = Window.GetY() + Math.Int((Window.GetHeight() - height - gap - wordmark.image.GetHeight()) / 2);
-
 hole = Sprite(frames[0]);
-hole.SetPosition(left, top, 1);
-
 wordmark.sprite = Sprite(wordmark.image);
-wordmark.sprite.SetPosition(Window.GetX() + Math.Int((Window.GetWidth() - wordmark.image.GetWidth()) / 2), top + height + gap, 2);
+
+fun layout() {
+    global.screen_width = Window.GetWidth();
+    global.screen_height = Window.GetHeight();
+    left = Window.GetX() + Math.Int((Window.GetWidth() - width) / 2);
+    top = Window.GetY() + Math.Int((Window.GetHeight() - height - gap - wordmark.image.GetHeight()) / 2);
+    hole.SetPosition(left, top, 1);
+    wordmark.sprite.SetPosition(Window.GetX() + Math.Int((Window.GetWidth() - wordmark.image.GetWidth()) / 2), top + height + gap, 2);
+}
+layout();
 
 fun refresh() {
+    if (Window.GetWidth() != global.screen_width || Window.GetHeight() != global.screen_height)
+        layout();
     global.tick++;
     if (global.tick % frame_ticks == 0)
         hole.SetImage(frames[Math.Int(global.tick / frame_ticks) % frame_count]);
