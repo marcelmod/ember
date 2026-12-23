@@ -52,7 +52,46 @@ dnf5 -y install --allowerasing \
 
 rm /etc/yum.repos.d/vscode.repo
 
+dnf5 -y install --setopt=install_weak_deps=False \
+    ImageMagick \
+    alsa-utils \
+    bc \
+    brightnessctl \
+    cava \
+    ddcutil \
+    fastfetch \
+    fd-find \
+    ffmpegthumbnailer \
+    grim \
+    inotify-tools \
+    jetbrains-mono-fonts-all \
+    kitty \
+    libnotify \
+    mpv-libs \
+    pamixer \
+    playerctl \
+    poppler-utils \
+    pulseaudio-utils \
+    python3-jeepney \
+    python3-pillow \
+    python3-websockets \
+    ripgrep \
+    slurp \
+    socat \
+    tesseract \
+    tesseract-langpack-eng \
+    wf-recorder \
+    wl-clipboard \
+    wlsunset \
+    xdg-desktop-portal-gtk \
+    xdg-desktop-portal-wlr \
+    xorg-x11-server-Xwayland \
+    zbar \
+    zenity
+
 cp -a /ctx/system_files/. /
+mkdir -p /etc/monolith/wallpapers
+cp /usr/share/wallpapers/Ember/contents/images/1920x1080.png /etc/monolith/wallpapers/ember.png
 cp /usr/share/ublue-os/motd/template.md /usr/share/ublue-os/motd/template.sv.md
 
 rm -f \
@@ -118,5 +157,18 @@ java -version
 node --version
 npm --version
 grep -q '^ID=ember$' /usr/lib/os-release
+
+for program in bedrock cliphist matugen monolith-bar strata wl-clip-persist wl-gammarelay-rs; do
+    if ldd "/usr/bin/$program" | grep 'not found'; then
+        exit 1
+    fi
+done
+bedrock --version
+strata --version
+sh -n /usr/bin/monolith
+test -f /usr/share/wayland-sessions/plasma.desktop
+desktop-file-validate \
+    /usr/share/applications/monolith-settings.desktop \
+    /usr/share/applications/strata.desktop
 
 dnf5 clean all

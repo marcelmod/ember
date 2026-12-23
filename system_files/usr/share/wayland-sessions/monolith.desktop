@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Monolith
+Comment=Monolith desktop on the Bedrock compositor
+Exec=/usr/bin/start-bedrock
+Type=Application
+DesktopNames=Bedrock

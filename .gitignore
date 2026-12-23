@@ -2,3 +2,4 @@
 *.vdi
 *.key
 output/
+vm-test-login.txt

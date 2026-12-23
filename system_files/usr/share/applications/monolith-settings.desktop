@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Monolith Settings
+Comment=Appearance, displays, keyboard and mouse
+Exec=monolith settings
+Icon=preferences-system
+Categories=Settings;
+OnlyShowIn=Bedrock;

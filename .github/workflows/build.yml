@@ -31,7 +31,13 @@ jobs:
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           echo "OWNER=$OWNER" >> "$GITHUB_ENV"
           echo "IMAGE=ghcr.io/$OWNER/ember-nvidia" >> "$GITHUB_ENV"
-          echo "DATE=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+          DATE="$(date -u +%Y%m%d)"
+          echo "DATE=$DATE" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            echo "TAGS=latest $DATE" >> "$GITHUB_ENV"
+          else
+            echo "TAGS=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          fi
 
       - name: Build
         run: |
@@ -40,13 +46,13 @@ jobs:
             --label org.opencontainers.image.title=Ember \
             --label org.opencontainers.image.version="$DATE" \
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
-            --tag "$IMAGE:latest" --tag "$IMAGE:$DATE" .
+            --tag ember .
 
       - name: Push
-        if: github.ref == 'refs/heads/main'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          sudo podman push "$IMAGE:$DATE"
-          sudo podman push "$IMAGE:latest"
+          for tag in $TAGS; do
+            sudo podman push ember "$IMAGE:$tag"
+          done
