@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+set -euxo pipefail
+
+: "${IMAGE_OWNER:?}"
+IMAGE_NAME=ember-nvidia
+
+KERNEL="$(rpm -q --queryformat '%{VERSION}-%{RELEASE}.%{ARCH}' kernel-core)"
+NVIDIA_VERSION="$(modinfo -k "$KERNEL" -F version nvidia)"
+if [[ "$NVIDIA_VERSION" != 580.* ]]; then
+    echo "Expected the NVIDIA 580 driver, found $NVIDIA_VERSION" >&2
+    exit 1
+fi
+
+dnf5 -y remove --no-autoremove \
+    bazzite-portal \
+    krunner-yafti \
+    cockpit-networkmanager \
+    cockpit-podman \
+    cockpit-system \
+    cockpit-files \
+    cockpit-storaged \
+    waydroid \
+    tailscale \
+    webapp-manager \
+    krdc \
+    fw-fanctrl \
+    framework-system \
+    rocm-opencl \
+    rocm-clinfo \
+    rocm-smi
+
+cat > /etc/yum.repos.d/vscode.repo <<'EOF'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
+enabled=1
+gpgcheck=1
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
+EOF
+
+dnf5 -y install --allowerasing \
+    code \
+    gamemode \
+    git \
+    java-25-openjdk-devel \
+    kate \
+    nodejs26 \
+    nodejs26-bin \
+    nodejs26-npm \
+    nodejs26-npm-bin \
+    python3 \
+    python3-pip \
+    wine
+
+rm /etc/yum.repos.d/vscode.repo
+
+cp -a /ctx/system_files/. /
+cp /usr/share/ublue-os/motd/template.md /usr/share/ublue-os/motd/template.sv.md
+
+rm -f \
+    /etc/profile.d/verify_motd.sh \
+    /etc/skel/.config/autostart/bazzite-portal.desktop \
+    /etc/skel/.config/autostart/steam.desktop \
+    /etc/xdg/autostart/bazzite-announcement.desktop
+
+systemctl mask rpm-ostree-countme.timer rpm-ostree-countme.service
+find /etc/yum.repos.d -name '*.repo' -exec sed -i 's/^countme=.*/countme=0/' {} +
+mkdir -p /etc/homebrew
+echo 'HOMEBREW_NO_ANALYTICS=1' >> /etc/homebrew/brew.env
+
+sed -i \
+    -e 's/^NAME=.*/NAME="Ember"/' \
+    -e 's/^PRETTY_NAME=.*/PRETTY_NAME="Ember"/' \
+    -e 's/^ID=.*/ID=ember/' \
+    -e 's/^ID_LIKE=.*/ID_LIKE="bazzite fedora"/' \
+    -e 's/^LOGO=.*/LOGO=ember-logo/' \
+    -e 's/^DEFAULT_HOSTNAME=.*/DEFAULT_HOSTNAME="ember"/' \
+    -e "s|^HOME_URL=.*|HOME_URL=\"https://github.com/${IMAGE_OWNER}/ember\"|" \
+    -e "s|^DOCUMENTATION_URL=.*|DOCUMENTATION_URL=\"https://github.com/${IMAGE_OWNER}/ember\"|" \
+    -e "s|^SUPPORT_URL=.*|SUPPORT_URL=\"https://github.com/${IMAGE_OWNER}/ember/issues\"|" \
+    -e "s|^BUG_REPORT_URL=.*|BUG_REPORT_URL=\"https://github.com/${IMAGE_OWNER}/ember/issues\"|" \
+    -e "s/^VARIANT_ID=.*/VARIANT_ID=${IMAGE_NAME}/" \
+    -e 's/^BOOTLOADER_NAME="Bazzite/BOOTLOADER_NAME="Ember/' \
+    /usr/lib/os-release
+echo "Ember release $(rpm -E %fedora)" > /etc/system-release
+
+IMAGE_INFO=/usr/share/ublue-os/image-info.json
+jq --arg name "$IMAGE_NAME" --arg owner "$IMAGE_OWNER" \
+    '."image-name" = $name
+    | ."image-vendor" = $owner
+    | ."image-ref" = "ostree-unverified-registry:ghcr.io/\($owner)/\($name)"
+    | ."image-tag" = "latest"' "$IMAGE_INFO" > /tmp/image-info.json
+cat /tmp/image-info.json > "$IMAGE_INFO"
+
+for file in /etc/xdg/kdeglobals /usr/share/kde-settings/kde-profile/default/xdg/kdeglobals; do
+    kwriteconfig6 --file "$file" --group KDE --key LookAndFeelPackage org.kde.breezedark.desktop
+    kwriteconfig6 --file "$file" --group General --key ColorScheme BreezeDark
+    kwriteconfig6 --file "$file" --group Icons --key Theme breeze-dark
+done
+
+LAYOUT=/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
+sed -i 's/applications:io.github.ublue_os.yafti_gtk.desktop/applications:code.desktop/' \
+    "$LAYOUT" \
+    /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js
+sed -i 's/io.github.ublue_os.yafti_gtk.desktop/code.desktop/' \
+    /usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
+cat /ctx/build_files/layout.js >> "$LAYOUT"
+
+DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$KERNEL" --reproducible --add fido2 \
+    -f "/usr/lib/modules/$KERNEL/initramfs.img"
+chmod 0600 "/usr/lib/modules/$KERNEL/initramfs.img"
+
+rpm -q code dolphin gamemode git java-25-openjdk-devel kate konsole lutris nodejs26 plasma-desktop steam terra-mangohud wine
+java -version
+node --version
+npm --version
+grep -q '^ID=ember$' /usr/lib/os-release
+
+dnf5 clean all

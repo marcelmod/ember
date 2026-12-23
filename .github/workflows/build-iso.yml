@@ -1,0 +1,84 @@
+name: Build live ISO
+
+on:
+  workflow_dispatch:
+
+env:
+  BAZZITE_COMMIT: 7f9bea07279444adb1d084a949a4a88a8711dbc2
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6
+        with:
+          tool-cache: true
+
+      - name: Prepare container storage
+        run: |
+          sudo truncate -s 110G /mnt/podman-storage.img
+          sudo mkfs.btrfs -f -m single -d single /mnt/podman-storage.img
+          sudo podman system reset --force
+          sudo systemctl stop podman.service
+          LOOP=$(sudo losetup --find --show --direct-io=on /mnt/podman-storage.img)
+          sudo mkdir -p /mnt/podman-storage
+          sudo mount -o compress-force=zstd:2,discard=async,noatime "$LOOP" /mnt/podman-storage
+          sudo mkdir -p /mnt/podman-storage/storage /mnt/podman-storage/tmp
+          sudo mount --bind /mnt/podman-storage/storage /var/lib/containers/storage
+          sudo systemctl start podman.service
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ublue-os/bazzite
+          ref: ${{ env.BAZZITE_COMMIT }}
+          path: bazzite
+
+      - name: Prepare installer
+        working-directory: bazzite/installer
+        run: |
+          cp "$GITHUB_WORKSPACE/installer/flatpaks" kde_flatpaks/flatpaks
+          sed -i 's/Bazzite/Ember/g' iso.yaml
+          sed -i "s/'bazzite\*'/'ember*'/" \
+            titanoboa_hook_postrootfs.sh \
+            titanoboa_hook_preinitramfs.sh \
+            system_files/shared/usr/bin/on_gui_login.sh
+          grep -q "'ember\*'" titanoboa_hook_postrootfs.sh
+          grep -q "'ember\*'" titanoboa_hook_preinitramfs.sh
+          grep -q "'ember\*'" system_files/shared/usr/bin/on_gui_login.sh
+
+      - name: Build installer image
+        run: |
+          PAYLOAD="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ember-nvidia:latest"
+          sudo env TMPDIR=/mnt/podman-storage/tmp podman build \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --build-arg BASE_IMAGE=ghcr.io/ublue-os/bazzite:stable \
+            --build-arg INSTALL_IMAGE_PAYLOAD="$PAYLOAD" \
+            --build-arg FLATPAK_DIR_SHORTNAME=kde_flatpaks \
+            --tag localhost/payload:latest bazzite/installer
+
+      - name: Build ISO
+        id: iso
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416
+        with:
+          image-ref: localhost/payload:latest
+          iso-dest: ember-live-amd64.iso
+
+      - name: Create checksum
+        run: |
+          mkdir -p upload
+          mv "${{ steps.iso.outputs.iso-dest }}" upload/ember-live-amd64.iso
+          cd upload
+          sha256sum ember-live-amd64.iso > ember-live-amd64.iso.sha256
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ember-live-iso
+          path: upload
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
