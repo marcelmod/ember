@@ -5,4 +5,4 @@ Comment=Appearance, displays, keyboard and mouse
 Exec=monolith settings
 Icon=preferences-system
 Categories=Settings;
-OnlyShowIn=Bedrock;
+NotShowIn=KDE;

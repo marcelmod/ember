@@ -39,9 +39,20 @@ jobs:
             echo "TAGS=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
           fi
 
+      - name: Log in to registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build Monolith
+        run: |
+          sudo podman build --target monolith \
+            --cache-from "ghcr.io/$OWNER/ember-build-cache" \
+            --cache-to "ghcr.io/$OWNER/ember-build-cache" .
+
       - name: Build
         run: |
-          sudo podman build --pull=always \
+          sudo podman build --pull=newer \
             --build-arg IMAGE_OWNER="$OWNER" \
             --label org.opencontainers.image.title=Ember \
             --label org.opencontainers.image.version="$DATE" \
@@ -74,10 +85,7 @@ jobs:
           sudo podman history --no-trunc --format '{{.Size}}' ember | sort -hr | head -n 5
 
       - name: Push
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "$TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for tag in $TAGS; do
             sudo podman push ember "$IMAGE:$tag"
           done

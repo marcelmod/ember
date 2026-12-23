@@ -89,5 +89,5 @@ if grep -qF '.local/bin/bedrock' "$OUT/usr/bin/start-bedrock"; then
     exit 1
 fi
 
-sed 's|^MimeType=.*|OnlyShowIn=Bedrock;|' "$SRC/monolith/native/strata/data/strata.desktop" > "$OUT/usr/share/applications/strata.desktop"
+sed 's|^MimeType=.*|NotShowIn=KDE;|' "$SRC/monolith/native/strata/data/strata.desktop" > "$OUT/usr/share/applications/strata.desktop"
 install -Dm644 "$SRC/monolith/native/strata/data/strata.svg" "$OUT/usr/share/icons/hicolor/scalable/apps/strata.svg"
