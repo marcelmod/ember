@@ -135,12 +135,13 @@ for file in /etc/xdg/kdeglobals /usr/share/kde-settings/kde-profile/default/xdg/
 done
 
 LAYOUT=/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
-sed -i 's/applications:io.github.ublue_os.yafti_gtk.desktop/applications:code.desktop/' \
+sed -i 's/applications:io.github.ublue_os.yafti_gtk.desktop/applications:com.microsoft.VSCode.desktop/' \
     "$LAYOUT" \
     /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js
-sed -i 's/io.github.ublue_os.yafti_gtk.desktop/code.desktop/' \
+sed -i 's/io.github.ublue_os.yafti_gtk.desktop/com.microsoft.VSCode.desktop/' \
     /usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
 cat /ctx/build_files/layout.js >> "$LAYOUT"
+gtk-update-icon-cache --force /usr/share/icons/hicolor
 
 mkdir -p "$(realpath -m /root)"
 DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$KERNEL" --reproducible --add fido2 \
@@ -156,6 +157,8 @@ java -version
 node --version
 npm --version
 grep -q '^ID=ember$' /usr/lib/os-release
+grep -q ember-logo /usr/share/icons/hicolor/icon-theme.cache
+test -f /usr/share/applications/com.microsoft.VSCode.desktop
 
 for program in bedrock cliphist matugen monolith-bar strata wl-clip-persist wl-gammarelay-rs; do
     if ldd "/usr/bin/$program" | grep 'not found'; then
