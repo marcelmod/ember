@@ -137,6 +137,10 @@ for file in /etc/xdg/kdeglobals /usr/share/kde-settings/kde-profile/default/xdg/
     awk '/^\[/ { keep = /^\[Color(s|Effects):/ } keep' /usr/share/color-schemes/BreezeDark.colors >> "$file"
 done
 
+KWINRC=/usr/share/kde-settings/kde-profile/default/xdg/kwinrc
+sed -i -e '/^InputMethod/d' -e 's/^VirtualKeyboardEnabled=.*/VirtualKeyboardEnabled=false/' "$KWINRC"
+grep -q '^VirtualKeyboardEnabled=false' "$KWINRC"
+
 LAYOUT=/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
 sed -i 's/applications:io.github.ublue_os.yafti_gtk.desktop/applications:com.microsoft.VSCode.desktop/' \
     "$LAYOUT" \
@@ -145,6 +149,9 @@ sed -i 's/io.github.ublue_os.yafti_gtk.desktop/com.microsoft.VSCode.desktop/' \
     /usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
 cat /ctx/build_files/layout.js >> "$LAYOUT"
 gtk-update-icon-cache --force /usr/share/icons/hicolor
+
+sed -i 's/^force_drivers/add_drivers/' /usr/lib/dracut/dracut.conf.d/80-vfio.conf /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
+echo 'force_drivers+=" nvidia_drm "' >> /usr/lib/dracut/dracut.conf.d/99-nvidia.conf
 
 mkdir -p "$(realpath -m /root)"
 DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$KERNEL" --reproducible --add fido2 \

@@ -1,0 +1,16 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+if ! bedrock ipc mode >/dev/null 2>&1; then
+    notify-send -a Ember "Canvas" "Canvas works only in the Monolith desktop."
+    exit 1
+fi
+
+if [ "$(monolith get desktop.enabled)" = true ]; then
+    monolith set desktop.enabled false
+    sleep 0.5
+    bedrock msg mode canvas
+    notify-send -a Ember "Canvas is on" "Scroll on the wallpaper to zoom. Hold Super and drag the wallpaper to move around. Press Super+Alt+P to go back."
+else
+    monolith set desktop.enabled true
+fi
