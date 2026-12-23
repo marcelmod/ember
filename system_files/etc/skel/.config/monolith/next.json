@@ -4,5 +4,11 @@
   },
   "desktop": {
     "enabled": true
+  },
+  "theme": {
+    "style": "liquid",
+    "glass": {
+      "material": "tinted"
+    }
   }
 }

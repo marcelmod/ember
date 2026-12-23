@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Canvas
+Comment=Switch between the normal desktop and an endless one
+Exec=ember-canvas
+Icon=zoom-fit-best
+Categories=Settings;
+Keywords=desktop;zoom;endless;windows;
+OnlyShowIn=Bedrock;

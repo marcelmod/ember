@@ -10,7 +10,7 @@ if [ "$(monolith get desktop.enabled)" = true ]; then
     monolith set desktop.enabled false
     sleep 0.5
     bedrock msg mode canvas
-    notify-send -a Ember "Canvas is on" "Scroll on the wallpaper to zoom. Hold Super and drag the wallpaper to move around. Press Super+Alt+P to go back."
+    notify-send -a Ember "Canvas is on" "Scroll on the wallpaper to zoom. Hold Super and drag to move around. Super+Home brings you back to your windows, Super+Alt+P to the normal desktop."
 else
     monolith set desktop.enabled true
 fi
