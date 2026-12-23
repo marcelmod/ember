@@ -2,7 +2,7 @@
 
 ## Not tested yet
 
-No Ember image or ISO has been built, and nothing has been checked in a VM or on real hardware.
+The image builds with NVIDIA driver 580.196.11, but nothing has been checked in a VM or on real hardware.
 
 ## NVIDIA GTX 1050 Ti
 

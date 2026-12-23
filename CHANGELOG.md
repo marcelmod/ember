@@ -10,8 +10,8 @@ Base: `ghcr.io/ublue-os/bazzite-nvidia:stable`
 
 ## Removed
 
-- Bazzite Portal, Cockpit modules, Waydroid, Tailscale, Web App Manager, KRDC
-- Framework laptop tools and AMD ROCm tools
+- Bazzite Portal, Cockpit modules, Tailscale, Web App Manager, KRDC
+- Framework laptop tools
 - Bazzite's other default ISO apps, including Gwenview, Okular, KCalc and Flatseal
 
 ## Privacy and background services

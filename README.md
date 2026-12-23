@@ -2,7 +2,7 @@
 
 A KDE Plasma desktop for gaming and coding, built on [Bazzite](https://bazzite.gg). It uses Bazzite's legacy NVIDIA image, which is the one for GTX 9 and 10 series cards.
 
-Status: the first image has not been built or tested yet.
+Status: the image builds successfully. The installer and installed system have not been tested yet.
 
 ## Layout
 
