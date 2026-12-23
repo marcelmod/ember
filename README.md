@@ -4,7 +4,14 @@ A KDE Plasma desktop for gaming and coding, built on [Bazzite](https://bazzite.g
 
 ![Ember boot animation](docs/boot-animation.gif)
 
-Status: the image builds successfully. The installer and installed system have not been tested yet.
+Status: the installer, both desktops and all included apps have been tested in VirtualBox. It has not been tested on real hardware.
+
+## Desktops
+
+Choose one under **Desktop Session** on the login screen.
+
+- **Plasma** (default): a Windows-like KDE desktop.
+- **Monolith**: [a separate desktop](https://github.com/apolloKapa/monolith) with animated menus. It is still in development. Ember turns on its Desktop mode, so windows can be dragged and there is a taskbar.
 
 ## Layout
 
@@ -12,6 +19,7 @@ Status: the image builds successfully. The installer and installed system have n
 | --- | --- |
 | `Containerfile` | Selects the Bazzite base and runs the build script |
 | `build_files/build.sh` | Adds and removes packages and applies settings |
+| `build_files/monolith.sh` | Builds the Monolith desktop from source |
 | `build_files/layout.js` | Sets the default wallpaper and start menu icon |
 | `system_files/` | Files copied onto the system |
 | `installer/flatpaks` | Apps included on the ISO |
@@ -42,7 +50,7 @@ Ember rebuilds every Tuesday from Bazzite's stable image. Installed systems down
 - Stable (default): changes reach Bazzite's testers first.
 - Testing: newer packages, with a higher chance of problems. To use it, change `:stable` to `:testing` in the `Containerfile`.
 
-To return to the previous version, choose the older entry in the boot menu or run `sudo bootc rollback` and restart.
+To return to the previous version, choose the older entry in the boot menu or run `sudo bootc rollback` and restart. Your files stay, but system settings and user accounts go back to how they were before the update.
 
 ## Branding
 

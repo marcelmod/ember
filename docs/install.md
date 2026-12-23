@@ -8,7 +8,7 @@ Turn on Intel Virtualization Technology (VT-x) in the BIOS first.
 2. Use 7 GB of memory, 4 processors and a new 80 GB dynamically allocated disk.
 3. Store the VM on a drive with at least 60 GB free.
 4. In **System**, turn on **UEFI**.
-5. In **Display**, choose **VMSVGA** with 128 MB of video memory. Start with 3D acceleration off.
+5. In **Display**, choose **VMSVGA** with 128 MB of video memory. Turn on 3D acceleration, which Monolith needs.
 6. Attach `ember-live-amd64.iso` as the optical disc and start the VM.
 7. Choose **Launch Ember Installer**. If the screen stays black, restart and choose **Basic Graphics Mode**.
 8. Open the installer, select the virtual disk, and choose to use the entire disk. This erases only the virtual disk.
