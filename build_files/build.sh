@@ -85,7 +85,6 @@ dnf5 -y install --setopt=install_weak_deps=False \
     wlsunset \
     xdg-desktop-portal-gtk \
     xdg-desktop-portal-wlr \
-    xorg-x11-server-Xwayland \
     zbar \
     zenity
 
@@ -163,6 +162,7 @@ for program in bedrock cliphist matugen monolith-bar strata wl-clip-persist wl-g
         exit 1
     fi
 done
+command -v Xwayland
 bedrock --version
 strata --version
 sh -n /usr/bin/monolith
