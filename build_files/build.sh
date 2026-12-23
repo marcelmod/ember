@@ -133,6 +133,8 @@ for file in /etc/xdg/kdeglobals /usr/share/kde-settings/kde-profile/default/xdg/
     kwriteconfig6 --file "$file" --group KDE --key LookAndFeelPackage org.kde.breezedark.desktop
     kwriteconfig6 --file "$file" --group General --key ColorScheme BreezeDark
     kwriteconfig6 --file "$file" --group Icons --key Theme breeze-dark
+    echo >> "$file"
+    awk '/^\[/ { keep = /^\[Color(s|Effects):/ } keep' /usr/share/color-schemes/BreezeDark.colors >> "$file"
 done
 
 LAYOUT=/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js
