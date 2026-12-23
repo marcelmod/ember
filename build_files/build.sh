@@ -54,6 +54,7 @@ rm /etc/yum.repos.d/vscode.repo
 
 dnf5 -y install --setopt=install_weak_deps=False \
     ImageMagick \
+    adw-gtk3-theme \
     alsa-utils \
     bc \
     brightnessctl \
@@ -159,6 +160,7 @@ npm --version
 grep -q '^ID=ember$' /usr/lib/os-release
 grep -q ember-logo /usr/share/icons/hicolor/icon-theme.cache
 test -f /usr/share/applications/com.microsoft.VSCode.desktop
+test -d /usr/share/themes/adw-gtk3-dark
 
 for program in bedrock cliphist matugen monolith-bar strata wl-clip-persist wl-gammarelay-rs; do
     if ldd "/usr/bin/$program" | grep 'not found'; then
