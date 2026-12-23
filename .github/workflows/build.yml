@@ -48,6 +48,31 @@ jobs:
             --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
             --tag ember .
 
+      - name: Split into layers
+        env:
+          CHUNKAH: quay.io/coreos/chunkah@sha256:8b56578258d1d10d3e1c7b0f71a4d05317c5fde331c4f483576a1b60e65f0cea
+        run: |
+          mkdir -p "$RUNNER_TEMP/chunked"
+          sudo podman image inspect ember > "$RUNNER_TEMP/ember.json"
+          sudo podman run --rm \
+            --mount=type=image,src=localhost/ember,target=/chunkah \
+            --volume "$RUNNER_TEMP/ember.json:/ember.json:ro" \
+            --volume "$RUNNER_TEMP/chunked:/run/out" \
+            "$CHUNKAH" build \
+            --max-layers 256 \
+            --prune /sysroot/ \
+            --prune /run/ \
+            --label ostree.commit- \
+            --label ostree.final-diffid- \
+            --config /ember.json \
+            --output oci:/run/out/ember
+          sudo podman rmi -f ember
+          IMAGE_ID="$(sudo podman pull "oci:$RUNNER_TEMP/chunked/ember")"
+          sudo podman tag "$IMAGE_ID" ember
+          sudo rm -rf "$RUNNER_TEMP/chunked"
+          sudo podman run --rm --network=none ember bootc container lint
+          sudo podman history --no-trunc --format '{{.Size}}' ember | sort -hr | head -n 5
+
       - name: Push
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
