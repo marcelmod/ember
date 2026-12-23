@@ -40,7 +40,7 @@ done
 
 LOGIN_KEYS="        # (Bedrock: Monolith's keys made for it from the niri keymap, then read again)"
 grep -qF "$LOGIN_KEYS" "$SRC/monolith/bin/monolith"
-sed -i "s|^$LOGIN_KEYS|        [ \"\$2\" = \"--login\" ] \&\& on_bedrock \&\& systemctl --user start --no-block monolith-session.target\n&|" "$SRC/monolith/bin/monolith"
+sed -i "s|^$LOGIN_KEYS|        [ \"\$2\" = \"--login\" ] \&\& on_bedrock \&\& { systemctl --user import-environment XDG_SESSION_CLASS; systemctl --user start --no-block monolith-session.target; }\n&|" "$SRC/monolith/bin/monolith"
 grep -q 'start --no-block monolith-session.target' "$SRC/monolith/bin/monolith"
 sed -i "s|portal.Secret=gnome-keyring|portal.Secret=kwallet|" "$SRC/monolith/bin/monolith"
 grep -qF "portal.Secret=kwallet" "$SRC/monolith/bin/monolith"
