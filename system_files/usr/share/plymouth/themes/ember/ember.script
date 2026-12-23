@@ -1,0 +1,87 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+frame_count = 48;
+frame_ticks = 3;
+tick = 0;
+
+wordmark.image = Image("wordmark.png");
+first = Image("frame-0.png");
+gap = 10;
+
+scale = 1;
+if (Window.GetWidth() < first.GetWidth())
+    scale = Window.GetWidth() / first.GetWidth();
+available = Window.GetHeight() - wordmark.image.GetHeight() - gap;
+if (available < first.GetHeight() * scale)
+    scale = available / first.GetHeight();
+
+width = Math.Int(first.GetWidth() * scale);
+height = Math.Int(first.GetHeight() * scale);
+
+for (i = 0; i < frame_count; i++) {
+    frames[i] = Image("frame-" + i + ".png");
+    if (scale < 1)
+        frames[i] = frames[i].Scale(width, height);
+}
+
+left = Window.GetX() + Math.Int((Window.GetWidth() - width) / 2);
+top = Window.GetY() + Math.Int((Window.GetHeight() - height - gap - wordmark.image.GetHeight()) / 2);
+
+hole = Sprite(frames[0]);
+hole.SetPosition(left, top, 1);
+
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.sprite.SetPosition(Window.GetX() + Math.Int((Window.GetWidth() - wordmark.image.GetWidth()) / 2), top + height + gap, 2);
+
+fun refresh() {
+    global.tick++;
+    if (global.tick % frame_ticks == 0)
+        hole.SetImage(frames[Math.Int(global.tick / frame_ticks) % frame_count]);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+prompt_sprite = Sprite();
+entry_sprite = Sprite();
+message_sprite = Sprite();
+
+fun show_text(sprite, text, y) {
+    image = Image.Text(text, 1, 0.8, 0.55);
+    sprite.SetImage(image);
+    sprite.SetPosition(Window.GetX() + Math.Int((Window.GetWidth() - image.GetWidth()) / 2), Window.GetY() + y, 10);
+    sprite.SetOpacity(1);
+}
+
+fun show_normal() {
+    prompt_sprite.SetOpacity(0);
+    entry_sprite.SetOpacity(0);
+    wordmark.sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayNormalFunction(show_normal);
+
+fun show_password(prompt, bullets) {
+    wordmark.sprite.SetOpacity(0);
+    stars = "";
+    for (i = 0; i < bullets; i++)
+        stars += "*";
+    show_text(prompt_sprite, prompt, Window.GetHeight() - 90);
+    show_text(entry_sprite, "[ " + stars + " ]", Window.GetHeight() - 60);
+}
+Plymouth.SetDisplayPasswordFunction(show_password);
+
+fun show_question(prompt, entry) {
+    wordmark.sprite.SetOpacity(0);
+    show_text(prompt_sprite, prompt, Window.GetHeight() - 90);
+    show_text(entry_sprite, "> " + entry, Window.GetHeight() - 60);
+}
+Plymouth.SetDisplayQuestionFunction(show_question);
+
+fun show_message(text) {
+    show_text(message_sprite, text, Window.GetHeight() - 30);
+}
+Plymouth.SetMessageFunction(show_message);
+
+fun hide_message(text) {
+    message_sprite.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message);

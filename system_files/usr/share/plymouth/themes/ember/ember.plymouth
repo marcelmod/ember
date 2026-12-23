@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Ember
+Description=Animated ASCII black hole
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ember
+ScriptFile=/usr/share/plymouth/themes/ember/ember.script

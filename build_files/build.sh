@@ -19,15 +19,11 @@ dnf5 -y remove --no-autoremove \
     cockpit-system \
     cockpit-files \
     cockpit-storaged \
-    waydroid \
     tailscale \
     webapp-manager \
     krdc \
     fw-fanctrl \
-    framework-system \
-    rocm-opencl \
-    rocm-clinfo \
-    rocm-smi
+    framework-system
 
 cat > /etc/yum.repos.d/vscode.repo <<'EOF'
 [code]
@@ -48,6 +44,8 @@ dnf5 -y install --allowerasing \
     nodejs26-bin \
     nodejs26-npm \
     nodejs26-npm-bin \
+    plymouth-plugin-label \
+    plymouth-plugin-script \
     python3 \
     python3-pip \
     wine
@@ -106,9 +104,14 @@ sed -i 's/io.github.ublue_os.yafti_gtk.desktop/code.desktop/' \
     /usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc
 cat /ctx/build_files/layout.js >> "$LAYOUT"
 
+mkdir -p "$(realpath -m /root)"
 DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$KERNEL" --reproducible --add fido2 \
     -f "/usr/lib/modules/$KERNEL/initramfs.img"
 chmod 0600 "/usr/lib/modules/$KERNEL/initramfs.img"
+lsinitrd "/usr/lib/modules/$KERNEL/initramfs.img" > /tmp/initramfs.txt
+for file in ostree-prepare-root plymouth/script.so themes/ember/ember.script themes/ember/frame-47.png; do
+    grep -F "$file" /tmp/initramfs.txt
+done
 
 rpm -q code dolphin gamemode git java-25-openjdk-devel kate konsole lutris nodejs26 plasma-desktop steam terra-mangohud wine
 java -version

@@ -23,6 +23,7 @@ Base: `ghcr.io/ublue-os/bazzite-nvidia:stable`
 
 ## Desktop and branding
 
-- Breeze Dark theme, Ember wallpaper, start menu icon, login background and boot logo
+- Breeze Dark theme, Ember wallpaper, start menu icon, and login background
+- Animated ASCII black hole boot screen
 - VS Code replaces Bazzite Portal on the taskbar and in the start menu
 - `os-release`, default hostname and terminal greeting use Ember

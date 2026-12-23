@@ -2,6 +2,8 @@
 
 A KDE Plasma desktop for gaming and coding, built on [Bazzite](https://bazzite.gg). It uses Bazzite's legacy NVIDIA image, which is the one for GTX 9 and 10 series cards.
 
+![Ember boot animation](docs/boot-animation.gif)
+
 Status: the image builds successfully. The installer and installed system have not been tested yet.
 
 ## Layout
@@ -48,4 +50,5 @@ Replace these placeholder files, keeping the same names:
 
 - `system_files/usr/share/wallpapers/Ember/contents/images/1920x1080.png`
 - `system_files/usr/share/icons/hicolor/scalable/apps/ember-logo.svg`
-- `system_files/usr/share/plymouth/themes/spinner/watermark.png`
+
+The boot animation is in `system_files/usr/share/plymouth/themes/ember`. Edit and run `tools/render-splash.ps1` on Windows to redraw it.
