@@ -11,7 +11,7 @@ Status: the installer, both desktops and all included apps have been tested in V
 Choose one under **Desktop Session** on the login screen.
 
 - **Plasma** (default): a Windows-like KDE desktop.
-- **Monolith**: [a separate desktop](https://github.com/apolloKapa/monolith) with animated menus. It is still in development. Ember turns on its Desktop mode, so windows can be dragged and there is a taskbar.
+- **Monolith**: [a separate desktop](https://github.com/apolloKapa/monolith) with animated menus. It is still in development. Ember turns on its Desktop mode, so windows can be dragged and there is a taskbar. Its default look is glass. **Canvas** in the start menu, or Super+Alt+P, switches to an endless desktop you can move around and zoom.
 
 ## Layout
 

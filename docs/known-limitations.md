@@ -2,7 +2,7 @@
 
 ## Tested in VirtualBox
 
-Installer, first start, both desktops, a new user account, sound, every included app, a Windows program in Wine and in Proton, Java, Git, Python, Node.js, updating, and returning to the previous version.
+Installer, first start, both desktops, Canvas, a new user account, sound, every included app, a Windows program in Wine and in Proton, Java, Git, Python, Node.js, updating, and returning to the previous version.
 
 ## Not tested yet
 
@@ -22,6 +22,8 @@ Installer, first start, both desktops, a new user account, sound, every included
 - It is not from an official repository. The build uses one fixed commit. Its source was searched for tracking, uploads, open network ports, and access to passwords or browser data, and nothing suspicious was found. That is not a full security audit.
 - When music plays, it can send the song name to lrclib.net to find lyrics. To stop this, turn off **Lyrics from the internet** under **Settings > General**. Weather, translation and online wallpapers also contact outside services when you use them.
 - Its Desktop mode is experimental.
+- Canvas and Desktop mode cannot be on at the same time. In Canvas, windows have no title bars: hold Super and drag to move them, press Super+Q to close them, and press Super+Home to return to your windows.
+- The glass look needs a little more processor time when menus open and close. Game mode turns the effects off.
 - Hold the Sleep, Log out, Restart and Shut down buttons in its control center. A single click does nothing.
 - It draws its menus on the processor, so they can stutter while the PC is busy.
 - It needs a processor with AVX2 (Intel Haswell from 2013, AMD Excavator or Zen, or newer). Plasma does not.
