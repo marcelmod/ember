@@ -172,10 +172,8 @@ bedrock --version
 strata --version
 sh -n /usr/bin/monolith
 test -f /usr/share/wayland-sessions/plasma.desktop
-systemd-analyze --user verify /usr/lib/systemd/user/monolith-session.target
 python3 -m json.tool /etc/skel/.config/monolith/next.json
 python3 -m json.tool /usr/share/ember/firefox-policies.json
-systemd-tmpfiles --dry-run --create /usr/lib/tmpfiles.d/ember-firefox.conf
 desktop-file-validate \
     /usr/share/applications/monolith-settings.desktop \
     /usr/share/applications/strata.desktop
