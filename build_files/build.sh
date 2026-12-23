@@ -170,6 +170,8 @@ bedrock --version
 strata --version
 sh -n /usr/bin/monolith
 test -f /usr/share/wayland-sessions/plasma.desktop
+systemd-analyze --user verify /usr/lib/systemd/user/monolith-session.target
+python3 -m json.tool /etc/skel/.config/monolith/next.json
 desktop-file-validate \
     /usr/share/applications/monolith-settings.desktop \
     /usr/share/applications/strata.desktop

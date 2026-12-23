@@ -1,0 +1,8 @@
+{
+  "experimental": {
+    "enabled": true
+  },
+  "desktop": {
+    "enabled": true
+  }
+}

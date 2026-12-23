@@ -38,8 +38,16 @@ for file in helper.rs updates.rs; do
     grep -q 'starts_with("/usr/share/monolith")' "$SRC/monolith/native/bar/src/$file"
 done
 
+LOGIN_KEYS="        # (Bedrock: Monolith's keys made for it from the niri keymap, then read again)"
+grep -qF "$LOGIN_KEYS" "$SRC/monolith/bin/monolith"
+sed -i "s|^$LOGIN_KEYS|        [ \"\$2\" = \"--login\" ] \&\& on_bedrock \&\& systemctl --user start --no-block monolith-session.target\n&|" "$SRC/monolith/bin/monolith"
+grep -q 'start --no-block monolith-session.target' "$SRC/monolith/bin/monolith"
+sed -i "s|portal.Secret=gnome-keyring|portal.Secret=kwallet|" "$SRC/monolith/bin/monolith"
+grep -qF "portal.Secret=kwallet" "$SRC/monolith/bin/monolith"
+
 mkdir -p "$OUT/usr/bin"
 export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=true
+export RUSTFLAGS="-C target-cpu=x86-64-v3"
 
 build_native() {
     cd "$SRC/monolith/native/$1"
@@ -82,9 +90,14 @@ cp "$SRC/monolith/native/bedrock/LICENSE" "$OUT/usr/share/licenses/monolith/LICE
 cp "$SRC/monolith/native/bedrock/LICENSE-ANVIL-MIT.txt" "$OUT/usr/share/licenses/monolith/"
 echo "https://github.com/apolloKapa/monolith/tree/$COMMIT" > "$OUT/usr/share/licenses/monolith/SOURCE"
 
-sed 's|"$HOME/.local/bin/bedrock"|/usr/bin/bedrock|g' "$SRC/monolith/native/bedrock/session/start-bedrock" > "$OUT/usr/bin/start-bedrock"
+sed -e 's|"$HOME/.local/bin/bedrock"|/usr/bin/bedrock|g' \
+    -e 's|^export XDG_SESSION_TYPE=wayland |export QT_QPA_PLATFORMTHEME=kde\n&|' \
+    -e 's|^    bye() {$|&\n        systemctl --user stop monolith-session.target >/dev/null 2>\&1|' \
+    "$SRC/monolith/native/bedrock/session/start-bedrock" > "$OUT/usr/bin/start-bedrock"
 chmod 755 "$OUT/usr/bin/start-bedrock"
 grep -q '/usr/bin/bedrock "$@"' "$OUT/usr/bin/start-bedrock"
+grep -q '^export QT_QPA_PLATFORMTHEME=kde' "$OUT/usr/bin/start-bedrock"
+grep -q 'stop monolith-session.target' "$OUT/usr/bin/start-bedrock"
 if grep -qF '.local/bin/bedrock' "$OUT/usr/bin/start-bedrock"; then
     exit 1
 fi
